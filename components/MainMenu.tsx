@@ -1,13 +1,15 @@
+
 import React from 'react';
 import { Settings, Play, BookOpen } from 'lucide-react';
 
 interface MainMenuProps {
   onStart: () => void;
+  onContinue: () => void;
   onSettings: () => void;
   hasSaveData?: boolean;
 }
 
-const MainMenu: React.FC<MainMenuProps> = ({ onStart, onSettings, hasSaveData }) => {
+const MainMenu: React.FC<MainMenuProps> = ({ onStart, onContinue, onSettings, hasSaveData }) => {
   return (
     <div className="relative w-full h-screen flex items-center justify-center bg-stone-900">
       <div 
@@ -38,6 +40,7 @@ const MainMenu: React.FC<MainMenuProps> = ({ onStart, onSettings, hasSaveData })
           </button>
 
           <button 
+            onClick={onContinue}
             disabled={!hasSaveData}
             className={`group relative px-8 py-4 border border-stone-700/50 rounded-xl transition-all duration-300 backdrop-blur-md flex items-center justify-center gap-3 ${hasSaveData ? 'bg-stone-900/80 hover:bg-stone-800 text-stone-300' : 'bg-stone-900/40 text-stone-600 cursor-not-allowed opacity-50'}`}
           >
@@ -54,12 +57,4 @@ const MainMenu: React.FC<MainMenuProps> = ({ onStart, onSettings, hasSaveData })
           </button>
         </div>
 
-        <div className="mt-16 text-stone-600 text-xs font-mono tracking-widest opacity-60">
-          VERSION 1.0.4 ALPHA • 内核已链接 GEMINI
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export default MainMenu;
+        <div className="mt-16 text-stone-600 text-xs font-mono

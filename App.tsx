@@ -1,26 +1,49 @@
 
 import React, { useState, useEffect } from 'react';
-// Fix: Removed missing APISettings from types import
 import { AppView, GameState } from './types';
-// Fix: Removed missing DEFAULT_API_SETTINGS from constants import
 import { INITIAL_GAME_STATE } from './constants';
-// Fix: Removed non-existent getSettings from apiService import
 import MainMenu from './components/MainMenu';
 import SettingsModal from './components/SettingsModal';
 import Gameplay from './components/Gameplay';
 
+const SAVE_KEY = 'beast_world_save_v1';
+
 const App: React.FC = () => {
   const [view, setView] = useState<AppView>(AppView.MENU);
-  // Fix: Removed settings state since API key is handled externally
   const [gameState, setGameState] = useState<GameState>(INITIAL_GAME_STATE);
+  const [hasSaveData, setHasSaveData] = useState<boolean>(false);
 
+  // 初始化时加载存档
   useEffect(() => {
-    // Fix: Removed settings loading logic as it depended on missing getSettings
+    const savedData = localStorage.getItem(SAVE_KEY);
+    if (savedData) {
+      try {
+        const parsed = JSON.parse(savedData);
+        // 这里可以做简单的版本校验或数据补全
+        setGameState(parsed);
+        setHasSaveData(true);
+      } catch (e) {
+        console.error("Failed to load save data:", e);
+      }
+    }
   }, []);
 
-  const handleStartGame = () => {
-    // Here we would load actual save data from local storage if implemented fully
-    // For now, fresh start
+  // 自动保存：当浏览器关闭时尝试保存
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      // 注意：如果是处于 GAME 视图，最后一次状态可能在 Gameplay 组件内部
+      // 我们在退出游戏时会显式保存
+      localStorage.setItem(SAVE_KEY, JSON.stringify(gameState));
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [gameState]);
+
+  const handleStartGame = (isContinue: boolean = false) => {
+    if (!isContinue) {
+      // 如果是新游戏，重置状态
+      setGameState(INITIAL_GAME_STATE);
+    }
     setView(AppView.GAME);
   };
 
@@ -32,8 +55,11 @@ const App: React.FC = () => {
     setView(AppView.MENU);
   };
 
-  const handleExitGame = () => {
-    // Logic to save game state to local storage would go here
+  const handleExitGame = (finalState: GameState) => {
+    // 捕获并保存 Gameplay 组件传回的最终状态
+    setGameState(finalState);
+    localStorage.setItem(SAVE_KEY, JSON.stringify(finalState));
+    setHasSaveData(true);
     setView(AppView.MENU);
   };
 
@@ -42,9 +68,10 @@ const App: React.FC = () => {
       
       {view === AppView.MENU && (
         <MainMenu 
-          onStart={handleStartGame} 
+          onStart={() => handleStartGame(false)} 
+          onContinue={() => handleStartGame(true)}
           onSettings={handleOpenSettings}
-          hasSaveData={false}
+          hasSaveData={hasSaveData}
         />
       )}
 

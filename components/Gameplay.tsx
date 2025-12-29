@@ -20,7 +20,7 @@ import FarmingView from './FarmingView';
 
 interface GameplayProps {
   initialState: GameState;
-  onExit: () => void;
+  onExit: (finalState: GameState) => void;
 }
 
 const Gameplay: React.FC<GameplayProps> = ({ initialState, onExit }) => {
@@ -45,6 +45,8 @@ const Gameplay: React.FC<GameplayProps> = ({ initialState, onExit }) => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [gameState.logs]);
 
+  // 定期尝试将状态同步到外部（可选，这里我们主要依赖 onExit 和 App 的 beforeunload）
+  
   const addSystemLog = (msg: string) => {
     setGameState(prev => ({
         ...prev,
@@ -170,7 +172,7 @@ const Gameplay: React.FC<GameplayProps> = ({ initialState, onExit }) => {
               <span className="text-[10px] text-stone-400 font-bold tracking-tighter">{btn.label}</span>
             </button>
           ))}
-          <button onClick={onExit} className="w-10 h-10 md:w-12 md:h-12 bg-red-900/20 border border-red-900/30 rounded-xl flex items-center justify-center text-red-400 hover:bg-red-900/40 transition-all backdrop-blur-md">
+          <button onClick={() => onExit(gameState)} className="w-10 h-10 md:w-12 md:h-12 bg-red-900/20 border border-red-900/30 rounded-xl flex items-center justify-center text-red-400 hover:bg-red-900/40 transition-all backdrop-blur-md">
             <LogOut size={20}/>
           </button>
         </div>
